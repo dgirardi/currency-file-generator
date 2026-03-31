@@ -129,7 +129,15 @@ export async function githubUpdater(
     }
     // retry purges to avoid running everything again, which would
     // create unnecessary commits
-    const purge = retry(() => fetch_(purgeUrl, purgeRequest), {logger})
+    const purge = retry(async () => {
+        try {
+            const resp = await fetch_(purgeUrl, purgeRequest);
+            const text = await resp.text();
+            console.log(`Response: ${resp.status}`, text);
+        } catch (e) {
+            console.error('Could not purge jsdelivr', e);
+        }
+    }, {logger})
 
     return async function updateGH(newContents) {
         logger.info(`Updating GH "${repo}/${file}"...`)
