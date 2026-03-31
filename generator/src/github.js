@@ -117,10 +117,19 @@ export async function githubUpdater(
     } = {}
 ) {
     ctl = await ctl;
-    const purgeUrl = `https://purge.jsdelivr.net/${purgePath}${file}`
+    const purgeUrl = `https://purge.jsdelivr.net`
+    const purgeRequest = {
+        method: 'POST',
+        headers: {
+            "Content-Type": 'application/json',
+        },
+        body: JSON.stringify({
+            paths: [`${purgePath}${file}`]
+        })
+    }
     // retry purges to avoid running everything again, which would
     // create unnecessary commits
-    const purge = retry(() => fetch_(purgeUrl), {logger})
+    const purge = retry(() => fetch_(purgeUrl, purgeRequest), {logger})
 
     return async function updateGH(newContents) {
         logger.info(`Updating GH "${repo}/${file}"...`)
@@ -131,7 +140,7 @@ export async function githubUpdater(
         logger.info(`Updating GH to version ${newVersion}...`)
         const commit = await ctl.commitUpdate(newContents);
         await ctl.tagCommit(newVersion, commit.sha);
-        logger.info(`Purging jsdelivr cache: ${purgeUrl}`)
+        logger.info(`Purging jsdelivr cache: ${purgeUrl}`, purgeRequest);
         await purge();
     }
 }

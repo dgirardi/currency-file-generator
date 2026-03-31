@@ -130,7 +130,15 @@ describe('github', () => {
                 });
                 it('should purge jsdelivr cache', async () => {
                     await updater('contents');
-                    sinon.assert.calledWith(mockFetch, 'https://purge.jsdelivr.net/purge/currency.json');
+                    sinon.assert.calledWith(mockFetch, 'https://purge.jsdelivr.net', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            paths: ['purge/currency.json']
+                        })
+                    })
                 });
             })
         })
