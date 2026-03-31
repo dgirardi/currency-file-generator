@@ -124,7 +124,7 @@ export async function githubUpdater(
             "Content-Type": 'application/json',
         },
         body: JSON.stringify({
-            paths: [`${purgePath}${file}`]
+            path: [`${purgePath}${file}`]
         })
     }
     // retry purges to avoid running everything again, which would

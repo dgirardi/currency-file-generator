@@ -136,7 +136,7 @@ describe('github', () => {
                             'Content-Type': 'application/json',
                         },
                         body: JSON.stringify({
-                            paths: ['purge/currency.json']
+                            path: ['purge/currency.json']
                         })
                     })
                 });
